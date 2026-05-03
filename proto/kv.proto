@@ -20,19 +20,23 @@ message SetRequest {
     string key = 1;
     bytes value = 2;
     int64 ttl = 3;
+    int32 required_replicas = 4;
 }
 
 message SetResponse {
     bool success = 1;
+    int32 replicated_count = 2;
 }
 
 message DelRequest {
     string key = 1;
+    int32 required_replicas = 2;
 }
 
 message DelResponse {
     bool success = 1;
     int32 deleted = 2;
+    int32 replicated_count = 3;
 }
 
 message RouteRequest {
@@ -42,6 +46,7 @@ message RouteRequest {
 message RouteResponse {
     string node_id = 1;
     string address = 2;
+    repeated string replica_nodes = 3;
 }
 
 message NodeInfo {
@@ -49,6 +54,8 @@ message NodeInfo {
     string address = 2;
     bool alive = 3;
     int64 last_heartbeat = 4;
+    bool is_leader = 5;
+    int64 last_log_index = 6;
 }
 
 message RegisterNodeRequest {
@@ -76,10 +83,40 @@ message UpdateRouteResponse {
     bool success = 1;
 }
 
+message SyncRequest {
+    string source_node_id = 1;
+    int64 last_index = 2;
+}
+
+message SyncResponse {
+    bool success = 1;
+    repeated SyncEntry entries = 2;
+    bool has_more = 3;
+}
+
+message SyncEntry {
+    string key = 1;
+    bytes value = 2;
+    int64 ttl = 3;
+    int64 timestamp = 4;
+    bool deleted = 5;
+}
+
+message CopyDataRequest {
+    string target_node_id = 1;
+}
+
+message CopyDataResponse {
+    bool success = 1;
+    int64 copied_count = 2;
+}
+
 service StorageService {
     rpc Get(GetRequest) returns (GetResponse);
     rpc Set(SetRequest) returns (SetResponse);
     rpc Del(DelRequest) returns (DelResponse);
+    rpc Sync(SyncRequest) returns (SyncResponse);
+    rpc CopyData(CopyDataRequest) returns (CopyDataResponse);
 }
 
 service ControlService {
