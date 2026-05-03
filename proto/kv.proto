@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package kv;
+
+option go_package = "./go/pkg/proto";
+option java_multiple_files = true;
+option java_package = "io.kv.proto";
+option java_outer_classname = "KVProto";
+
+message GetRequest {
+    string key = 1;
+}
+
+message GetResponse {
+    bool found = 1;
+    bytes value = 2;
+}
+
+message SetRequest {
+    string key = 1;
+    bytes value = 2;
+    int64 ttl = 3;
+}
+
+message SetResponse {
+    bool success = 1;
+}
+
+message DelRequest {
+    string key = 1;
+}
+
+message DelResponse {
+    bool success = 1;
+    int32 deleted = 2;
+}
+
+message RouteRequest {
+    string key = 1;
+}
+
+message RouteResponse {
+    string node_id = 1;
+    string address = 2;
+}
+
+message NodeInfo {
+    string node_id = 1;
+    string address = 2;
+    bool alive = 3;
+    int64 last_heartbeat = 4;
+}
+
+message RegisterNodeRequest {
+    string node_id = 1;
+    string address = 2;
+}
+
+message RegisterNodeResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+message GetNodesRequest {}
+
+message GetNodesResponse {
+    repeated NodeInfo nodes = 1;
+}
+
+message UpdateRouteRequest {
+    string key_prefix = 1;
+    string node_id = 2;
+}
+
+message UpdateRouteResponse {
+    bool success = 1;
+}
+
+service StorageService {
+    rpc Get(GetRequest) returns (GetResponse);
+    rpc Set(SetRequest) returns (SetResponse);
+    rpc Del(DelRequest) returns (DelResponse);
+}
+
+service ControlService {
+    rpc GetRoute(RouteRequest) returns (RouteResponse);
+    rpc RegisterNode(RegisterNodeRequest) returns (RegisterNodeResponse);
+    rpc GetNodes(GetNodesRequest) returns (GetNodesResponse);
+    rpc UpdateRoute(UpdateRouteRequest) returns (UpdateRouteResponse);
+}

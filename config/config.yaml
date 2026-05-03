@@ -1,0 +1,17 @@
+proxy:
+  listen_address: "0.0.0.0:6379"
+  control_address: "localhost:50053"
+
+control:
+  listen_address: ":50053"
+  raft_address: ":8080"
+  data_dir: "./data"
+
+storage:
+  nodes:
+    - node_id: "node1"
+      address: "localhost:50051"
+    - node_id: "node2"
+      address: "localhost:50052"
+    - node_id: "node3"
+      address: "localhost:50053"
